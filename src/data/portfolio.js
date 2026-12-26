@@ -83,7 +83,7 @@ export const projects = [
     description: 'A task management system with separate user and admin roles, task priorities, activity logs and an admin analytics dashboard.',
     image: taskManager,
     imageSmall: taskManagerSmall,
-    alt: 'Task Manager analytics page with user totals, task totals, a status chart and a priority chart.',
+    alt: 'Task Manager task list with search, filters and task cards showing status, priority and owner.',
     features: [
       'JWT authentication',
       'Role-based access for users and admins',
