@@ -4,32 +4,23 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        darkBg: '#030712',
-        darkCard: 'rgba(17, 24, 39, 0.7)',
-        accentCyan: '#06b6d4',
-        accentTeal: '#14b8a6',
-        accentPurple: '#8b5cf6',
+        ink: '#12161b',
+        surface: '#191f26',
+        line: '#2c353f',
+        // Form borders need 3:1 contrast against the surface they sit on
+        control: '#6b7885',
+        paper: '#edeae3',
+        muted: '#aab3bd',
+        accent: '#93d1b3',
+        danger: '#f2a093',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        display: ['Outfit', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'Inter', 'system-ui', 'sans-serif'],
       },
-      animation: {
-        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float-slow': 'float 8s ease-in-out infinite',
-        'float-medium': 'float 6s ease-in-out infinite',
-        'float-fast': 'float 4s ease-in-out infinite',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-15px)' },
-        }
-      }
     },
   },
   plugins: [],

@@ -1,92 +1,23 @@
-import { motion } from 'framer-motion';
-import { FaBriefcase, FaCalendarAlt, FaCheckCircle } from 'react-icons/fa';
-
-const experiences = [
-  {
-    role: "AI Data Quality Analyst Intern",
-    company: "Rooman Technologies",
-    period: "May 2025 – July 2025",
-    description: [
-      "Cleaned, validated, and preprocessed datasets for AI model training using Python.",
-      "Automated data preprocessing tasks to improve data readiness and efficiency.",
-      "Labeled data accurately while maintaining a data quality standard of approximately 98%.",
-      "Collaborated with team members to improve overall data pipeline performance."
-    ]
-  }
-];
+import Section from './Section';
+import { experience } from '../data/portfolio';
 
 export default function Experience() {
   return (
-    <section id="experience" className="py-12 relative">
-      <div className="space-y-12">
-        
-        {/* Section Heading */}
-        <div className="text-center space-y-4">
-          <h2 className="text-3xl md:text-5xl font-display font-bold text-white">
-            Professional <span className="text-transparent bg-clip-text bg-gradient-to-r from-accentCyan to-accentPurple">Experience</span>
-          </h2>
-          <div className="w-12 h-[3px] bg-accentCyan mx-auto rounded-full" />
-          <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
-            My internship in AI data quality.
-          </p>
-        </div>
-
-        {/* Timeline Layout */}
-        <div className="max-w-3xl mx-auto relative pl-6 md:pl-8 border-l border-slate-800 space-y-12">
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="relative"
-            >
-              {/* Timeline marker */}
-              <span className="absolute w-4 h-4 rounded-full bg-accentCyan border-4 border-darkBg -left-[31px] md:-left-[35px] top-2 shadow-lg shadow-cyan-500/50" />
-
-              {/* Experience glass card */}
-              <div className="glass-card p-6 md:p-8 space-y-6">
-                
-                {/* Header details */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-4">
-                  <div className="space-y-1">
-                    <h3 className="text-xl md:text-2xl font-display font-bold text-white flex items-center gap-2">
-                      <FaBriefcase className="text-accentCyan text-lg shrink-0" />
-                      <span>{exp.role}</span>
-                    </h3>
-                    <h4 className="text-md font-semibold text-slate-400">{exp.company}</h4>
-                  </div>
-                  
-                  <span className="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-accentTeal">
-                    <FaCalendarAlt />
-                    {exp.period}
-                  </span>
-                </div>
-
-                {/* Accomplishment details */}
-                <ul className="space-y-3.5">
-                  {exp.description.map((bullet, bulletIndex) => (
-                    <motion.li 
-                      initial={{ opacity: 0, x: -10 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.3, delay: 0.2 + (bulletIndex * 0.1) }}
-                      key={bulletIndex} 
-                      className="flex items-start gap-3 text-slate-300 text-sm sm:text-base leading-relaxed"
-                    >
-                      <FaCheckCircle className="text-accentCyan mt-1 shrink-0 text-sm" />
-                      <span>{bullet}</span>
-                    </motion.li>
-                  ))}
-                </ul>
-
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-      </div>
-    </section>
+    <Section id="experience" title="Experience">
+      {experience.map((job) => (
+        <article key={job.company} className="grid gap-4 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-4">
+            <h3 className="text-xl font-semibold">{job.role}</h3>
+            <p className="mt-1 text-paper">{job.company}</p>
+            <p className="mt-1 text-sm">{job.period}</p>
+          </div>
+          <ul className="max-w-[65ch] list-disc space-y-2 pl-5 leading-relaxed marker:text-accent md:col-span-8">
+            {job.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </Section>
   );
 }

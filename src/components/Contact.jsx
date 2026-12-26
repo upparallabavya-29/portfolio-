@@ -1,23 +1,14 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaCopy, FaCheck, FaPaperPlane } from 'react-icons/fa';
-import confetti from 'canvas-confetti';
+import { FiCheck, FiCopy } from 'react-icons/fi';
+import Section from './Section';
+import { profile } from '../data/portfolio';
 
-const EMAIL = 'bavyaupparalla@gmail.com';
-const PHONE = '8309274468';
+const emptyForm = { name: '', email: '', subject: '', message: '' };
 
-export default function Contact() {
-  const [emailCopied, setEmailCopied] = useState(false);
-  const [phoneCopied, setPhoneCopied] = useState(false);
-  
-  // Form State
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
-  const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
+function CopyButton({ text, label }) {
+  const [copied, setCopied] = useState(false);
 
-  const handleCopy = async (text, type) => {
-    const setCopied = type === 'email' ? setEmailCopied : setPhoneCopied;
+  const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -27,27 +18,71 @@ export default function Contact() {
     }
   };
 
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()}`}
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md transition-colors hover:text-paper"
+    >
+      {copied ? <FiCheck className="text-accent" /> : <FiCopy />}
+    </button>
+  );
+}
+
+function Field({ label, name, error, as: Input = 'input', ...props }) {
+  return (
+    <div>
+      <label htmlFor={name} className="block text-sm font-medium text-paper">
+        {label}
+      </label>
+      <Input
+        id={name}
+        name={name}
+        required
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
+        className={`mt-2 block w-full rounded-md border bg-surface px-4 py-3 text-base text-paper transition-colors hover:border-paper ${
+          error ? 'border-danger' : 'border-control'
+        }`}
+        {...props}
+      />
+      {error && (
+        <p id={`${name}-error`} className="mt-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default function Contact() {
+  const [formData, setFormData] = useState(emptyForm);
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
   const validateForm = () => {
-    const tempErrors = {};
-    if (!formData.name.trim()) tempErrors.name = 'Name is required';
+    const nextErrors = {};
+    if (!formData.name.trim()) nextErrors.name = 'Enter your name';
     if (!formData.email.trim()) {
-      tempErrors.email = 'Email is required';
+      nextErrors.email = 'Enter your email';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      tempErrors.email = 'Please provide a valid email';
+      nextErrors.email = 'Enter a valid email, like name@example.com';
     }
-    if (!formData.subject.trim()) tempErrors.subject = 'Subject is required';
-    if (!formData.message.trim()) tempErrors.message = 'Message is required';
+    if (!formData.subject.trim()) nextErrors.subject = 'Enter a subject';
+    if (!formData.message.trim()) nextErrors.message = 'Enter a message';
 
-    setErrors(tempErrors);
-    return Object.keys(tempErrors);
+    setErrors(nextErrors);
+    return Object.keys(nextErrors);
   };
 
   const handleSubmit = async (e) => {
@@ -69,22 +104,19 @@ export default function Contact() {
         throw new Error('VITE_WEB3FORMS_ACCESS_KEY is not set, so the message cannot be delivered.');
       }
 
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
           access_key: accessKey,
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject,
-          message: formData.message,
+          ...formData,
           from_name: formData.name,
           // Honeypot: people never see this field, so only bots tick it
           botcheck: form.elements.botcheck.checked,
-        })
+        }),
       });
 
       const data = await response.json();
@@ -93,246 +125,80 @@ export default function Contact() {
       }
 
       setSubmitSuccess(true);
-      setFormData({ name: '', email: '', subject: '', message: '' });
-
-      // Celebrate successful message send
-      confetti({
-        particleCount: 50,
-        spread: 40,
-        origin: { y: 0.7 },
-        colors: ['#06b6d4', '#14b8a6'],
-        disableForReducedMotion: true
-      });
+      setFormData(emptyForm);
     } catch (error) {
-      console.error("Error submitting contact form:", error);
+      console.error('Error submitting contact form:', error);
       setErrors({ submit: true });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const field = (name) => ({ name, value: formData[name], error: errors[name], onChange: handleChange });
+
   return (
-    <section id="contact" className="py-12 relative">
-      <div className="space-y-12">
-        
-        {/* Section Heading */}
-        <div className="text-center space-y-4">
-          <h2 className="text-3xl md:text-5xl font-display font-bold text-white">
-            Let's <span className="text-transparent bg-clip-text bg-gradient-to-r from-accentCyan to-accentPurple">Connect</span>
-          </h2>
-          <div className="w-12 h-[3px] bg-accentCyan mx-auto rounded-full" />
-          <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
-            Feel free to reach out. I will respond to your messages as soon as possible.
-          </p>
-        </div>
+    <Section
+      id="contact"
+      title="Contact"
+      intro="Have a role, an internship or a project in mind? Send a message or email me directly."
+    >
+      <div className="grid gap-12 lg:grid-cols-12">
+        <dl className="space-y-5 lg:col-span-5">
+          <div>
+            <dt className="text-sm">Email</dt>
+            <dd className="flex items-center gap-1">
+              <a href={`mailto:${profile.email}`} className="text-link min-w-0 text-base [overflow-wrap:anywhere] sm:text-lg">
+                {profile.email}
+              </a>
+              <CopyButton text={profile.email} label="Email" />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm">Phone</dt>
+            <dd className="flex items-center gap-1">
+              <a href={`tel:+91${profile.phone}`} className="text-link text-lg">
+                {profile.phone}
+              </a>
+              <CopyButton text={profile.phone} label="Phone number" />
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm">Location</dt>
+            <dd className="mt-1 text-lg text-paper">{profile.location}</dd>
+          </div>
+        </dl>
 
-        {/* Contact Layout Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start max-w-5xl mx-auto">
-          
-          {/* Quick info widgets */}
-          <div className="lg:col-span-2 space-y-6">
-            <h3 className="text-2xl font-display font-semibold text-white">Contact Info</h3>
-            <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-              I am open to discuss internships, software roles, data analysis roles, or contract projects. Use the form or connect through other means.
+        <form onSubmit={handleSubmit} noValidate className="space-y-6 lg:col-span-7">
+          <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field label="Your name" type="text" autoComplete="name" {...field('name')} />
+            <Field label="Your email" type="email" autoComplete="email" {...field('email')} />
+          </div>
+          <Field label="Subject" type="text" {...field('subject')} />
+          <Field label="Message" as="textarea" rows="6" {...field('message')} />
+
+          {submitSuccess && (
+            <p role="status" className="rounded-md border border-accent px-4 py-3 text-paper">
+              Your message was sent. Thank you.
             </p>
+          )}
 
-            <div className="space-y-4 pt-4">
-              {/* Email Card */}
-              <div className="glass-card p-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 text-accentCyan flex items-center justify-center shrink-0">
-                    <FaEnvelope />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-xs font-semibold text-slate-400 uppercase">Email Me</h4>
-                    <p className="text-sm font-medium text-slate-300 truncate">{EMAIL}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleCopy(EMAIL, "email")}
-                  className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors duration-300"
-                  type="button"
-                  title="Copy email"
-                  aria-label={emailCopied ? "Email copied" : "Copy email"}
-                >
-                  {emailCopied ? <FaCheck className="text-green-400" /> : <FaCopy />}
-                </button>
-              </div>
+          {errors.submit && (
+            <p role="alert" className="rounded-md border border-danger px-4 py-3 text-paper">
+              Your message was not sent. Please email me directly at{' '}
+              <a href={`mailto:${profile.email}`} className="text-link">
+                {profile.email}
+              </a>
+              .
+            </p>
+          )}
 
-              {/* Phone Card */}
-              <div className="glass-card p-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 text-accentTeal flex items-center justify-center shrink-0">
-                    <FaPhone />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-xs font-semibold text-slate-400 uppercase">Call Me</h4>
-                    <p className="text-sm font-medium text-slate-300 truncate">{PHONE}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleCopy(PHONE, "phone")}
-                  className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors duration-300"
-                  type="button"
-                  title="Copy phone number"
-                  aria-label={phoneCopied ? "Phone number copied" : "Copy phone number"}
-                >
-                  {phoneCopied ? <FaCheck className="text-green-400" /> : <FaCopy />}
-                </button>
-              </div>
-
-              {/* Location Card */}
-              <div className="glass-card p-4 flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 text-accentPurple flex items-center justify-center shrink-0">
-                  <FaMapMarkerAlt />
-                </div>
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-400 uppercase">Location</h4>
-                  <p className="text-sm font-medium text-slate-300">Hyderabad, Telangana, India</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Form Panel */}
-          <div className="lg:col-span-3 glass-card p-6 md:p-8">
-            <form onSubmit={handleSubmit} noValidate className="space-y-6">
-              <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {/* Name */}
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Your Name</label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    required
-                    autoComplete="name"
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? 'name-error' : undefined}
-                    onChange={handleChange}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
-                      errors.name ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
-                    }`}
-                    placeholder="John Doe"
-                  />
-                  {errors.name && <p id="name-error" className="text-xs text-red-400 mt-1 font-medium">{errors.name}</p>}
-                </div>
-
-                {/* Email */}
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Your Email</label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    required
-                    autoComplete="email"
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? 'email-error' : undefined}
-                    onChange={handleChange}
-                    className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
-                      errors.email ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
-                    }`}
-                    placeholder="johndoe@example.com"
-                  />
-                  {errors.email && <p id="email-error" className="text-xs text-red-400 mt-1 font-medium">{errors.email}</p>}
-                </div>
-              </div>
-
-              {/* Subject */}
-              <div className="space-y-2">
-                <label htmlFor="subject" className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Subject</label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  value={formData.subject}
-                  required
-                  aria-invalid={Boolean(errors.subject)}
-                  aria-describedby={errors.subject ? 'subject-error' : undefined}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
-                    errors.subject ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
-                  }`}
-                  placeholder="Internship / Job Inquiry"
-                />
-                {errors.subject && <p id="subject-error" className="text-xs text-red-400 mt-1 font-medium">{errors.subject}</p>}
-              </div>
-
-              {/* Message */}
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Message</label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows="5"
-                  value={formData.message}
-                  required
-                  aria-invalid={Boolean(errors.message)}
-                  aria-describedby={errors.message ? 'message-error' : undefined}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
-                    errors.message ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
-                  }`}
-                  placeholder="Write your message details..."
-                />
-                {errors.message && <p id="message-error" className="text-xs text-red-400 mt-1 font-medium">{errors.message}</p>}
-              </div>
-
-              {/* Success Banner */}
-              {submitSuccess && (
-                <motion.div
-                  role="status"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 text-sm font-semibold text-center"
-                >
-                  Thank you! Your message has been sent successfully.
-                </motion.div>
-              )}
-
-              {/* Error Banner */}
-              {errors.submit && (
-                <motion.div
-                  role="alert"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-semibold text-center"
-                >
-                  Your message was not sent. Please email me directly at{' '}
-                  <a href={`mailto:${EMAIL}`} className="underline hover:text-white">{EMAIL}</a>.
-                </motion.div>
-              )}
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-4 rounded-xl bg-gradient-to-r from-accentCyan to-accentTeal text-darkBg font-semibold hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-darkBg border-t-transparent rounded-full animate-spin" />
-                    <span>Sending...</span>
-                  </>
-                ) : (
-                  <>
-                    <FaPaperPlane />
-                    <span>Send Message</span>
-                  </>
-                )}
-              </button>
-
-            </form>
-          </div>
-
-        </div>
-
+          <button type="submit" disabled={isSubmitting} className="button button-primary w-full sm:w-auto disabled:opacity-60">
+            {isSubmitting ? 'Sending…' : 'Send message'}
+          </button>
+        </form>
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,16 +1,35 @@
-# React + Vite
+# Upparalla Bavya: portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My personal portfolio: project case studies, experience, skills and a contact form.
 
-Currently, two official plugins are available:
+Live site: https://portfolio-topaz-six-68.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Built with React, Vite and Tailwind CSS, and hosted on Vercel.
 
-## React Compiler
+## Run it locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds the site into `dist/` |
+| `npm run preview` | Serves the built site |
+| `npm run lint` | Checks the code with ESLint |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Contact form
+
+The form sends messages through [Web3Forms](https://web3forms.com). It needs an access key in a `.env` file, which is not committed:
+
+```bash
+VITE_WEB3FORMS_ACCESS_KEY=your-access-key
+```
+
+On Vercel, add the same variable under **Settings → Environment Variables** and redeploy. Without a key, the form tells visitors the message was not sent and shows an email address instead.
+
+## Update the content
+
+All text, links and project details are in [`src/data/portfolio.js`](src/data/portfolio.js). Project screenshots are in `src/assets/projects/`.

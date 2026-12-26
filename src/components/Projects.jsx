@@ -1,240 +1,117 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaGithub, FaExternalLinkAlt, FaCheck } from 'react-icons/fa';
-import plantDiseaseImg from '../assets/plant-disease-demo.jpg';
+import { FiArrowUpRight } from 'react-icons/fi';
+import Section from './Section';
+import { caseStudies, otherProjects } from '../data/portfolio';
 
-const projects = [
-  {
-    id: 1,
-    title: "Plant Disease Detection App",
-    description: "Leaf disease classification with Vision Transformer (ViT) and Swin Transformer models in PyTorch, including training and evaluation scripts. The linked web app is a UI prototype that shows sample results, not live model predictions.",
-    category: "AI/ML",
-    image: plantDiseaseImg,
-    techStack: ["Python", "PyTorch", "ViT", "Swin Transformer", "Scikit-Learn", "NumPy", "Pandas"],
-    features: [
-      "ViT and Swin Transformer training scripts",
-      "Image preprocessing & augmentation",
-      "38 leaf classes from the PlantVillage dataset",
-      "Streamlit app for running predictions locally"
-    ],
-    demoUrl: "https://updated-code-six.vercel.app/",
-    demoLabel: "UI Prototype",
-    codeUrl: "https://github.com/upparallabavya-29/plant-disease-detection"
-  },
-  {
-    id: 2,
-    title: "Personal Finance Dashboard",
-    description: "A personal finance dashboard for tracking income, expenses, budgets, debts and savings goals, with a React frontend and a Node.js and Express API on Supabase.",
-    category: "Full Stack",
-    image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&q=80&w=600",
-    techStack: ["React", "Tailwind CSS", "Node.js", "Express.js", "Supabase", "PostgreSQL"],
-    features: [
-      "User registration, login and protected routes",
-      "Transactions, budgets, debts and savings goals",
-      "Interactive dashboard charts",
-      "Responsive layout"
-    ],
-    demoUrl: "https://finance-management-frontend-omega.vercel.app/login",
-    codeUrl: "https://github.com/upparallabavya-29/finance_management_frontend"
-  },
-  {
-    id: 3,
-    title: "Event Management System",
-    description: "A full-stack web application designed to facilitate seamless event creation, ticketing registrations, and host dashboard analytics.",
-    category: "Full Stack",
-    image: "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=600",
-    techStack: ["React", "Node.js", "Express.js", "MongoDB", "Tailwind CSS"],
-    features: [
-      "Dynamic event catalogs and search features",
-      "Secure ticket purchase bookings",
-      "Host control dashboard panel metrics",
-      "Instant email registrations"
-    ],
-    demoUrl: null,
-    codeUrl: null
-  },
-  {
-    id: 4,
-    title: "MERN Task Manager App",
-    description: "A task management system with separate user and admin roles, task priorities, activity logs and an admin analytics dashboard.",
-    category: "Full Stack",
-    image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&q=80&w=600",
-    techStack: ["React.js", "Node.js", "Express.js", "MongoDB", "JWT", "REST APIs"],
-    features: [
-      "JWT authentication",
-      "Role-based access for users and admins",
-      "Activity logs and admin analytics",
-      "Automated backend and frontend tests"
-    ],
-    demoUrl: "https://upparalla-bavya-software-engineer-r.vercel.app/tasks",
-    codeUrl: "https://github.com/upparallabavya-29/upparalla-bavya---Software-Engineer---Round-1"
-  },
-  {
-    id: 5,
-    title: "Health Habits Tracker",
-    description: "A responsive client-side JavaScript application focusing on tracking daily routines and logs with historical progress visualization.",
-    category: "Frontend",
-    image: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&q=80&w=600",
-    techStack: ["HTML", "CSS", "JavaScript", "Local Storage", "Charts.js"],
-    features: [
-      "Offline browser storage persistence support",
-      "Task checklists and streak counters",
-      "Interactive monthly progress graph widgets",
-      "Custom responsive CSS structures"
-    ],
-    demoUrl: null,
-    codeUrl: null
-  }
-];
+function CaseStudy({ project }) {
+  return (
+    <article className="border-t border-line pt-10 first:border-t-0 first:pt-0">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <figure className="lg:col-span-7">
+          <img
+            src={project.image.large}
+            srcSet={`${project.image.small} 720w, ${project.image.large} 1280w`}
+            sizes="(min-width: 1152px) 640px, (min-width: 1024px) 56vw, 92vw"
+            alt={project.alt}
+            width="1280"
+            height="800"
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-full rounded-lg border border-line"
+          />
+          <figcaption className="mt-3 text-sm">{project.caption}</figcaption>
+        </figure>
 
-const categories = ["All", "AI/ML", "Full Stack", "Frontend"];
+        <div className="lg:col-span-5">
+          <h3 className="text-2xl font-semibold md:text-3xl">{project.title}</h3>
+          <p className="mt-3 text-lg leading-relaxed text-paper">{project.summary}</p>
+          <p className="mt-5 text-sm leading-relaxed">
+            <span className="sr-only">Built with </span>
+            {project.stack.join(', ')}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            {project.demoUrl && (
+              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="button button-primary">
+                <span>
+                  Live demo<span className="sr-only"> of {project.title}</span>
+                </span>
+                <FiArrowUpRight aria-hidden="true" />
+              </a>
+            )}
+            <a href={project.codeUrl} target="_blank" rel="noopener noreferrer" className="button button-secondary">
+              <span>
+                View code<span className="sr-only"> for {project.title}</span>
+              </span>
+              <FiArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+          {project.note && <p className="mt-5 border-l-2 border-accent pl-4 text-sm leading-relaxed">{project.note}</p>}
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
+        <div className="space-y-6 lg:col-span-7">
+          <div>
+            <h4 className="font-semibold text-paper">The problem</h4>
+            <p className="mt-2 max-w-[62ch] leading-relaxed">{project.problem}</p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-paper">The solution</h4>
+            <p className="mt-2 max-w-[62ch] leading-relaxed">{project.solution}</p>
+          </div>
+        </div>
+        <div className="lg:col-span-5">
+          <h4 className="font-semibold text-paper">What I built</h4>
+          <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed marker:text-accent">
+            {project.contribution.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm leading-relaxed text-paper">{project.evidence}</p>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function Projects() {
-  const [activeCategory, setActiveCategory] = useState("All");
-
-  const filteredProjects = activeCategory === "All"
-    ? projects
-    : projects.filter(p => p.category === activeCategory);
-
   return (
-    <section id="projects" className="py-12 relative">
-      <div className="space-y-12">
-        
-        {/* Section Heading */}
-        <div className="text-center space-y-4">
-          <h2 className="text-3xl md:text-5xl font-display font-bold text-white">
-            Featured <span className="text-transparent bg-clip-text bg-gradient-to-r from-accentCyan to-accentPurple">Projects</span>
-          </h2>
-          <div className="w-12 h-[3px] bg-accentCyan mx-auto rounded-full" />
-          <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
-            A selection of my recent developments across artificial intelligence, machine learning, and full stack engineering.
-          </p>
-        </div>
-
-        {/* Category Filter Tabs */}
-        <div className="flex justify-center items-center gap-2 flex-wrap">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              aria-pressed={activeCategory === cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
-                activeCategory === cat
-                  ? 'bg-gradient-to-r from-accentCyan to-accentTeal text-darkBg shadow-md shadow-cyan-500/15'
-                  : 'bg-white/5 border border-white/5 text-slate-400 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {/* Projects Grid */}
-        <motion.div 
-          layout
-          className="grid grid-cols-1 lg:grid-cols-2 gap-8"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <motion.div
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4 }}
-                key={project.id}
-                className="glass-card flex flex-col overflow-hidden group"
-              >
-                
-                {/* Project Image Panel */}
-                <div className="relative h-48 sm:h-64 overflow-hidden border-b border-white/5">
-                  <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/0 transition-colors duration-300 z-10" />
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <span className="absolute top-4 left-4 z-20 px-3.5 py-1.5 rounded-xl bg-darkBg/80 backdrop-blur-md border border-white/10 text-xs font-bold text-accentCyan">
-                    {project.category}
-                  </span>
-                </div>
-
-                {/* Content Panel */}
-                <div className="p-6 md:p-8 flex flex-col flex-grow space-y-6">
-                  <div className="space-y-2">
-                    <h3 className="text-xl md:text-2xl font-display font-bold text-white group-hover:text-accentCyan transition-colors duration-300">
-                      {project.title}
-                    </h3>
-                    <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-                      {project.description}
-                    </p>
-                  </div>
-
-                  {/* Features List */}
-                  <div className="space-y-2">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Key Features:</h4>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {project.features.map((feat, fIdx) => (
-                        <li key={fIdx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
-                          <FaCheck className="text-accentCyan text-xs shrink-0 mt-1" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Tech stack badge pills */}
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {project.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2.5 py-1 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-400 font-medium"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* CTAs */}
-                  <div className="flex items-center gap-4 pt-4 mt-auto border-t border-white/5">
-                    {project.demoUrl && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2.5 rounded-xl bg-accentCyan text-darkBg text-xs font-bold uppercase tracking-wider flex items-center gap-2 hover:bg-accentCyan/90 transition-colors duration-300 hover:shadow-lg hover:shadow-cyan-500/10"
-                      >
-                        <FaExternalLinkAlt />
-                        <span>{project.demoLabel ?? 'Live Demo'}</span>
-                        <span className="sr-only">: {project.title}</span>
-                      </a>
-                    )}
-                    {project.codeUrl && (
-                      <a
-                        href={project.codeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold uppercase tracking-wider flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-700 transition-all duration-300"
-                      >
-                        <FaGithub className="text-lg" />
-                        <span>Code</span>
-                        <span className="sr-only">: {project.title}</span>
-                      </a>
-                    )}
-                    {!project.demoUrl && !project.codeUrl && (
-                      <p className="text-sm text-slate-400">No public demo or code yet</p>
-                    )}
-                  </div>
-                </div>
-
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
+    <Section
+      id="projects"
+      title="Projects"
+      intro="Three full-stack applications and the problems they solve."
+    >
+      <div className="space-y-16 md:space-y-20">
+        {caseStudies.map((project) => (
+          <CaseStudy key={project.title} project={project} />
+        ))}
       </div>
-    </section>
+
+      <h3 className="mt-20 text-2xl font-semibold">Other projects</h3>
+      <ul className="mt-6 divide-y divide-line border-y border-line">
+        {otherProjects.map((project) => (
+          <li key={project.title} className="grid gap-3 py-6 md:grid-cols-12 md:gap-8">
+            <div className="md:col-span-4">
+              <h4 className="font-semibold text-paper">{project.title}</h4>
+              <p className="mt-1 text-sm">{project.status}</p>
+            </div>
+            <p className="max-w-[60ch] leading-relaxed md:col-span-6">{project.description}</p>
+            <div className="flex flex-wrap items-start gap-x-6 md:col-span-2 md:flex-col">
+              {project.links.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link inline-block py-1.5"
+                >
+                  {link.label}
+                  <span className="sr-only"> for {project.title}</span>
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
