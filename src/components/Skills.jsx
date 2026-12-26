@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { 
   FaJava, FaHtml5, FaCss3Alt, FaReact, FaNodeJs, FaDatabase, FaGitAlt, FaGithub, FaChartBar, FaBrain, FaCogs
@@ -80,7 +79,7 @@ export default function Skills() {
           </h2>
           <div className="w-12 h-[3px] bg-accentCyan mx-auto rounded-full" />
           <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
-            Here are my core technical competencies categorized by discipline. I constantly explore new technologies and frame-works.
+            Here are my core technical competencies categorized by discipline. I constantly explore new technologies and frameworks.
           </p>
         </div>
 
@@ -114,7 +113,7 @@ export default function Skills() {
                           {skill.name}
                         </span>
                       </div>
-                      <span className="text-xs font-mono text-slate-500">{skill.level}%</span>
+                      <span className="text-xs font-mono text-slate-400">{skill.level}%</span>
                     </div>
 
                     {/* Progress Bar Container */}

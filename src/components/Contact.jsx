@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaCopy, FaCheck, FaPaperPlane } from 'react-icons/fa';
 import confetti from 'canvas-confetti';
+
+const EMAIL = 'bavyaupparalla@gmail.com';
+const PHONE = '8309274468';
 
 export default function Contact() {
   const [emailCopied, setEmailCopied] = useState(false);
@@ -13,14 +16,14 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  const handleCopy = (text, type) => {
-    navigator.clipboard.writeText(text);
-    if (type === 'email') {
-      setEmailCopied(true);
-      setTimeout(() => setEmailCopied(false), 2000);
-    } else {
-      setPhoneCopied(true);
-      setTimeout(() => setPhoneCopied(false), 2000);
+  const handleCopy = async (text, type) => {
+    const setCopied = type === 'email' ? setEmailCopied : setPhoneCopied;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error('Could not copy to clipboard:', error);
     }
   };
 
@@ -42,47 +45,30 @@ export default function Contact() {
     }
     if (!formData.subject.trim()) tempErrors.subject = 'Subject is required';
     if (!formData.message.trim()) tempErrors.message = 'Message is required';
-    
+
     setErrors(tempErrors);
-    return Object.keys(tempErrors).length === 0;
+    return Object.keys(tempErrors);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
-
-    setIsSubmitting(true);
+    const form = e.currentTarget;
     setSubmitSuccess(false);
-    setErrors(prev => {
-      const { submit, ...rest } = prev;
-      return rest;
-    });
 
-    const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
-
-    if (!accessKey) {
-      // If no access key is configured, fallback to simulation and warn in console
-      console.warn("VITE_WEB3FORMS_ACCESS_KEY is not defined in environment variables. Falling back to simulated submission.");
-      setTimeout(() => {
-        setIsSubmitting(false);
-        setSubmitSuccess(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-
-        // Celebrate successful message send
-        confetti({
-          particleCount: 50,
-          spread: 40,
-          origin: { y: 0.7 },
-          colors: ['#06b6d4', '#14b8a6']
-        });
-
-        // Clear success banner after 5 seconds
-        setTimeout(() => setSubmitSuccess(false), 5000);
-      }, 1500);
+    const invalidFields = validateForm();
+    if (invalidFields.length > 0) {
+      form.elements[invalidFields[0]].focus();
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
+      const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
+      if (!accessKey) {
+        throw new Error('VITE_WEB3FORMS_ACCESS_KEY is not set, so the message cannot be delivered.');
+      }
+
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
@@ -96,35 +82,32 @@ export default function Contact() {
           subject: formData.subject,
           message: formData.message,
           from_name: formData.name,
+          // Honeypot: people never see this field, so only bots tick it
+          botcheck: form.elements.botcheck.checked,
         })
       });
 
       const data = await response.json();
-      if (data.success) {
-        setIsSubmitting(false);
-        setSubmitSuccess(true);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-
-        // Celebrate successful message send
-        confetti({
-          particleCount: 50,
-          spread: 40,
-          origin: { y: 0.7 },
-          colors: ['#06b6d4', '#14b8a6']
-        });
-
-        // Clear success banner after 5 seconds
-        setTimeout(() => setSubmitSuccess(false), 5000);
-      } else {
-        throw new Error(data.message || "Failed to send message. Please try again.");
+      if (!data.success) {
+        throw new Error(data.message || 'Web3Forms rejected the message.');
       }
+
+      setSubmitSuccess(true);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+
+      // Celebrate successful message send
+      confetti({
+        particleCount: 50,
+        spread: 40,
+        origin: { y: 0.7 },
+        colors: ['#06b6d4', '#14b8a6'],
+        disableForReducedMotion: true
+      });
     } catch (error) {
       console.error("Error submitting contact form:", error);
+      setErrors({ submit: true });
+    } finally {
       setIsSubmitting(false);
-      setErrors(prev => ({
-        ...prev,
-        submit: error.message || "Something went wrong. Please try again."
-      }));
     }
   };
 
@@ -161,14 +144,16 @@ export default function Contact() {
                     <FaEnvelope />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase">Email Me</h4>
-                    <p className="text-sm font-medium text-slate-300 truncate">bavyaupparalla@gmail.com</p>
+                    <h4 className="text-xs font-semibold text-slate-400 uppercase">Email Me</h4>
+                    <p className="text-sm font-medium text-slate-300 truncate">{EMAIL}</p>
                   </div>
                 </div>
                 <button
-                  onClick={() => handleCopy("bavyaupparalla@gmail.com", "email")}
+                  onClick={() => handleCopy(EMAIL, "email")}
                   className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors duration-300"
+                  type="button"
                   title="Copy email"
+                  aria-label={emailCopied ? "Email copied" : "Copy email"}
                 >
                   {emailCopied ? <FaCheck className="text-green-400" /> : <FaCopy />}
                 </button>
@@ -181,14 +166,16 @@ export default function Contact() {
                     <FaPhone />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase">Call Me</h4>
-                    <p className="text-sm font-medium text-slate-300 truncate">8309274468</p>
+                    <h4 className="text-xs font-semibold text-slate-400 uppercase">Call Me</h4>
+                    <p className="text-sm font-medium text-slate-300 truncate">{PHONE}</p>
                   </div>
                 </div>
                 <button
-                  onClick={() => handleCopy("8309274468", "phone")}
+                  onClick={() => handleCopy(PHONE, "phone")}
                   className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition-colors duration-300"
+                  type="button"
                   title="Copy phone number"
+                  aria-label={phoneCopied ? "Phone number copied" : "Copy phone number"}
                 >
                   {phoneCopied ? <FaCheck className="text-green-400" /> : <FaCopy />}
                 </button>
@@ -200,7 +187,7 @@ export default function Contact() {
                   <FaMapMarkerAlt />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-500 uppercase">Location</h4>
+                  <h4 className="text-xs font-semibold text-slate-400 uppercase">Location</h4>
                   <p className="text-sm font-medium text-slate-300">Hyderabad, Telangana, India</p>
                 </div>
               </div>
@@ -209,7 +196,8 @@ export default function Contact() {
 
           {/* Contact Form Panel */}
           <div className="lg:col-span-3 glass-card p-6 md:p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
+              <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {/* Name */}
@@ -220,13 +208,17 @@ export default function Contact() {
                     id="name"
                     name="name"
                     value={formData.name}
+                    required
+                    autoComplete="name"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'name-error' : undefined}
                     onChange={handleChange}
                     className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
                       errors.name ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
                     }`}
                     placeholder="John Doe"
                   />
-                  {errors.name && <p className="text-xs text-red-500 mt-1 font-medium">{errors.name}</p>}
+                  {errors.name && <p id="name-error" className="text-xs text-red-400 mt-1 font-medium">{errors.name}</p>}
                 </div>
 
                 {/* Email */}
@@ -237,13 +229,17 @@ export default function Contact() {
                     id="email"
                     name="email"
                     value={formData.email}
+                    required
+                    autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     onChange={handleChange}
                     className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
                       errors.email ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
                     }`}
                     placeholder="johndoe@example.com"
                   />
-                  {errors.email && <p className="text-xs text-red-500 mt-1 font-medium">{errors.email}</p>}
+                  {errors.email && <p id="email-error" className="text-xs text-red-400 mt-1 font-medium">{errors.email}</p>}
                 </div>
               </div>
 
@@ -255,13 +251,16 @@ export default function Contact() {
                   id="subject"
                   name="subject"
                   value={formData.subject}
+                  required
+                  aria-invalid={Boolean(errors.subject)}
+                  aria-describedby={errors.subject ? 'subject-error' : undefined}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
                     errors.subject ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
                   }`}
                   placeholder="Internship / Job Inquiry"
                 />
-                {errors.subject && <p className="text-xs text-red-500 mt-1 font-medium">{errors.subject}</p>}
+                {errors.subject && <p id="subject-error" className="text-xs text-red-400 mt-1 font-medium">{errors.subject}</p>}
               </div>
 
               {/* Message */}
@@ -272,18 +271,22 @@ export default function Contact() {
                   name="message"
                   rows="5"
                   value={formData.message}
+                  required
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'message-error' : undefined}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 rounded-xl bg-slate-900 border text-slate-200 text-sm focus:outline-none focus:ring-1 transition-all duration-300 ${
                     errors.message ? 'border-red-500/50 focus:ring-red-500' : 'border-slate-800 focus:border-accentCyan focus:ring-accentCyan'
                   }`}
                   placeholder="Write your message details..."
                 />
-                {errors.message && <p className="text-xs text-red-500 mt-1 font-medium">{errors.message}</p>}
+                {errors.message && <p id="message-error" className="text-xs text-red-400 mt-1 font-medium">{errors.message}</p>}
               </div>
 
               {/* Success Banner */}
               {submitSuccess && (
                 <motion.div
+                  role="status"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 text-sm font-semibold text-center"
@@ -295,11 +298,13 @@ export default function Contact() {
               {/* Error Banner */}
               {errors.submit && (
                 <motion.div
+                  role="alert"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-semibold text-center"
                 >
-                  {errors.submit}
+                  Your message was not sent. Please email me directly at{' '}
+                  <a href={`mailto:${EMAIL}`} className="underline hover:text-white">{EMAIL}</a>.
                 </motion.div>
               )}
 
@@ -310,7 +315,10 @@ export default function Contact() {
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-accentCyan to-accentTeal text-darkBg font-semibold hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <div className="w-5 h-5 border-2 border-darkBg border-t-transparent rounded-full animate-spin" />
+                  <>
+                    <div className="w-5 h-5 border-2 border-darkBg border-t-transparent rounded-full animate-spin" />
+                    <span>Sending...</span>
+                  </>
                 ) : (
                   <>
                     <FaPaperPlane />

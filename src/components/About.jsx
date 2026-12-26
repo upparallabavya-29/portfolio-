@@ -1,8 +1,13 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { FaGraduationCap, FaMapMarkerAlt, FaCalendarAlt, FaAward } from 'react-icons/fa';
 
 const education = [
+  {
+    degree: "Web Development with Generative AI",
+    institution: "Masai School",
+    location: "Bengaluru, India",
+    period: "Oct 2025 - Mar 2026"
+  },
   {
     degree: "B.Tech in CSE (Artificial Intelligence)",
     institution: "Ravindra College of Engineering for Women",
@@ -59,7 +64,7 @@ export default function About() {
           >
             <h3 className="text-2xl font-display font-semibold text-white">Who is Bavya?</h3>
             <p className="text-slate-400 leading-relaxed">
-              I am an Artificial Intelligence undergraduate student and a Full Stack Web Developer. My goal is to build intelligent solutions at the intersection of machine learning and modern web technologies. I love engineering applications that solve practical problems, whether it's automating data quality pipelines, classifying plant leaves using Vision Transformers, or creating clean, scalable financial portals.
+              I am a Computer Science (Artificial Intelligence) graduate and a Full Stack Web Developer. My goal is to build intelligent solutions at the intersection of machine learning and modern web technologies. I love engineering applications that solve practical problems, whether it's automating data preprocessing, classifying plant leaves using Vision Transformers, or building personal finance dashboards.
             </p>
             <p className="text-slate-400 leading-relaxed">
               I thrive on learning new architectures, building robust database infrastructures, and optimization. I am actively looking for developer opportunities where I can apply my Python, React, Supabase, and Machine Learning skills.
@@ -103,7 +108,7 @@ export default function About() {
                   <div className="glass-card p-6 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <h4 className="text-lg font-bold text-white">{edu.degree}</h4>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs text-accentTeal font-medium">
+                      <span className="self-start shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs text-accentTeal font-medium">
                         <FaCalendarAlt size={10} />
                         {edu.period}
                       </span>
@@ -116,10 +121,12 @@ export default function About() {
                         <FaMapMarkerAlt />
                         {edu.location}
                       </span>
-                      <span className="flex items-center gap-1 text-accentCyan font-semibold">
-                        <FaAward />
-                        {edu.grade}
-                      </span>
+                      {edu.grade && (
+                        <span className="flex items-center gap-1 text-accentCyan font-semibold">
+                          <FaAward />
+                          {edu.grade}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

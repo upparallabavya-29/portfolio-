@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { FaAward, FaCertificate, FaRegFileAlt, FaCodeBranch } from 'react-icons/fa';
 
@@ -115,7 +114,7 @@ export default function Achievements() {
                     {cert.title}
                   </h4>
                   <p className="text-sm text-slate-400 font-medium">
-                    {cert.issuer} &bull; <span className="text-xs text-slate-500">{cert.date}</span>
+                    {cert.issuer} &bull; <span className="text-xs text-slate-400">{cert.date}</span>
                   </p>
                 </div>
               </motion.div>

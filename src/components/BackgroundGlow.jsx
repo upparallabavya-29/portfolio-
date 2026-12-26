@@ -1,8 +1,6 @@
-import React from 'react';
-
 export default function BackgroundGlow() {
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 select-none">
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 select-none" aria-hidden="true">
       {/* Indigo glowing circle */}
       <div className="absolute top-[-10%] left-[-10%] md:top-[-20%] md:left-[-10%] w-[60vw] h-[60vw] bg-accentPurple/10 rounded-full blur-[100px] md:blur-[150px] animate-pulse-slow" />
       

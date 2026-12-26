@@ -1,40 +1,41 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaGithub, FaExternalLinkAlt, FaCheck } from 'react-icons/fa';
-import plantDiseaseImg from '../assets/plant-disease.png';
+import plantDiseaseImg from '../assets/plant-disease-demo.jpg';
 
 const projects = [
   {
     id: 1,
     title: "Plant Disease Detection App",
-    description: "Developed an AI-powered agricultural diagnosis system using Vision Transformers (ViT) and Swin Transformer deep learning architectures to predict leaf diseases.",
+    description: "Leaf disease classification with Vision Transformer (ViT) and Swin Transformer models in PyTorch, including training and evaluation scripts. The linked web app is a UI prototype that shows sample results, not live model predictions.",
     category: "AI/ML",
     image: plantDiseaseImg,
     techStack: ["Python", "PyTorch", "ViT", "Swin Transformer", "Scikit-Learn", "NumPy", "Pandas"],
     features: [
-      "Real-time crop leaf disease prediction",
-      "Image augmentation & preprocessing pipelines",
-      "Deep learning classification & transfer learning",
-      "Model accuracy and metrics evaluation graphs"
+      "ViT and Swin Transformer training scripts",
+      "Image preprocessing & augmentation",
+      "38 leaf classes from the PlantVillage dataset",
+      "Streamlit app for running predictions locally"
     ],
     demoUrl: "https://updated-code-six.vercel.app/",
+    demoLabel: "UI Prototype",
     codeUrl: "https://github.com/upparallabavya-29/plant-disease-detection"
   },
   {
     id: 2,
     title: "Personal Finance Dashboard",
-    description: "A secure personal financial tracker dashboard with interactive analytics to manage income, budgets, expense tracking, and savings milestones.",
+    description: "A personal finance dashboard for tracking income, expenses, budgets, debts and savings goals, with a React frontend and a Node.js and Express API on Supabase.",
     category: "Full Stack",
     image: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&q=80&w=600",
-    techStack: ["React", "Tailwind CSS", "Supabase", "PostgreSQL", "JavaScript"],
+    techStack: ["React", "Tailwind CSS", "Node.js", "Express.js", "Supabase", "PostgreSQL"],
     features: [
-      "Secure user login credentials and session control",
-      "Expense tracking and savings target meters",
-      "Interactive analytics chart dashboards",
-      "Fully responsive responsive layout"
+      "User registration, login and protected routes",
+      "Transactions, budgets, debts and savings goals",
+      "Interactive dashboard charts",
+      "Responsive layout"
     ],
     demoUrl: "https://finance-management-frontend-omega.vercel.app/login",
-    codeUrl: "https://github.com/upparallabavya-29/finance_management"
+    codeUrl: "https://github.com/upparallabavya-29/finance_management_frontend"
   },
   {
     id: 3,
@@ -49,21 +50,21 @@ const projects = [
       "Host control dashboard panel metrics",
       "Instant email registrations"
     ],
-    demoUrl: "#",
-    codeUrl: "https://github.com/upparallabavya-29"
+    demoUrl: null,
+    codeUrl: null
   },
   {
     id: 4,
     title: "MERN Task Manager App",
-    description: "A productivity-focused task management system with prioritize rankings, deadline schedules, and employee progress monitoring dashboards.",
+    description: "A task management system with separate user and admin roles, task priorities, activity logs and an admin analytics dashboard.",
     category: "Full Stack",
     image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&q=80&w=600",
     techStack: ["React.js", "Node.js", "Express.js", "MongoDB", "JWT", "REST APIs"],
     features: [
-      "User authentication using secure JSON Web Tokens",
-      "Interactive task filtration dashboards",
-      "Task categories and deadlines countdowns",
-      "Full CRUD operations panel"
+      "JWT authentication",
+      "Role-based access for users and admins",
+      "Activity logs and admin analytics",
+      "Automated backend and frontend tests"
     ],
     demoUrl: "https://upparalla-bavya-software-engineer-r.vercel.app/tasks",
     codeUrl: "https://github.com/upparallabavya-29/upparalla-bavya---Software-Engineer---Round-1"
@@ -81,8 +82,8 @@ const projects = [
       "Interactive monthly progress graph widgets",
       "Custom responsive CSS structures"
     ],
-    demoUrl: "#",
-    codeUrl: "https://github.com/upparallabavya-29"
+    demoUrl: null,
+    codeUrl: null
   }
 ];
 
@@ -115,6 +116,8 @@ export default function Projects() {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
+              aria-pressed={activeCategory === cat}
               onClick={() => setActiveCategory(cat)}
               className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${
                 activeCategory === cat
@@ -133,7 +136,7 @@ export default function Projects() {
           className="grid grid-cols-1 lg:grid-cols-2 gap-8"
         >
           <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => (
+            {filteredProjects.map((project) => (
               <motion.div
                 layout
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -171,12 +174,12 @@ export default function Projects() {
 
                   {/* Features List */}
                   <div className="space-y-2">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Key Features:</h4>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Key Features:</h4>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {project.features.map((feat, fIdx) => (
-                        <li key={fIdx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-300">
-                          <FaCheck className="text-accentCyan text-xs shrink-0" />
-                          <span className="truncate">{feat}</span>
+                        <li key={fIdx} className="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
+                          <FaCheck className="text-accentCyan text-xs shrink-0 mt-1" />
+                          <span>{feat}</span>
                         </li>
                       ))}
                     </ul>
@@ -196,7 +199,7 @@ export default function Projects() {
 
                   {/* CTAs */}
                   <div className="flex items-center gap-4 pt-4 mt-auto border-t border-white/5">
-                    {project.demoUrl !== '#' && (
+                    {project.demoUrl && (
                       <a
                         href={project.demoUrl}
                         target="_blank"
@@ -204,18 +207,25 @@ export default function Projects() {
                         className="px-4 py-2.5 rounded-xl bg-accentCyan text-darkBg text-xs font-bold uppercase tracking-wider flex items-center gap-2 hover:bg-accentCyan/90 transition-colors duration-300 hover:shadow-lg hover:shadow-cyan-500/10"
                       >
                         <FaExternalLinkAlt />
-                        <span>Live Demo</span>
+                        <span>{project.demoLabel ?? 'Live Demo'}</span>
+                        <span className="sr-only">: {project.title}</span>
                       </a>
                     )}
-                    <a
-                      href={project.codeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold uppercase tracking-wider flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-700 transition-all duration-300"
-                    >
-                      <FaGithub className="text-lg" />
-                      <span>Code</span>
-                    </a>
+                    {project.codeUrl && (
+                      <a
+                        href={project.codeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold uppercase tracking-wider flex items-center gap-2 text-slate-300 hover:bg-slate-800 hover:text-white hover:border-slate-700 transition-all duration-300"
+                      >
+                        <FaGithub className="text-lg" />
+                        <span>Code</span>
+                        <span className="sr-only">: {project.title}</span>
+                      </a>
+                    )}
+                    {!project.demoUrl && !project.codeUrl && (
+                      <p className="text-sm text-slate-400">No public demo or code yet</p>
+                    )}
                   </div>
                 </div>
 

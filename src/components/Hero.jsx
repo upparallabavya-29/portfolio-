@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { 
   FaGithub, 
@@ -47,17 +46,14 @@ const itemVariants = {
 };
 
 export default function Hero() {
-  const handleResumeDownload = () => {
-    // Blast elegant confetti
+  const handleResumeClick = () => {
     confetti({
       particleCount: 80,
       spread: 60,
       origin: { y: 0.8 },
-      colors: ['#06b6d4', '#14b8a6', '#8b5cf6']
+      colors: ['#06b6d4', '#14b8a6', '#8b5cf6'],
+      disableForReducedMotion: true
     });
-
-    // Open actual resume link in a new tab
-    window.open("https://drive.google.com/file/d/1WTw3OH96Hw1acqjLM-ej_glYgBIv2CNO/view?usp=drive_link", "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -73,7 +69,7 @@ export default function Hero() {
         >
           <div className="space-y-3">
             <div className="flex items-center justify-center lg:justify-start gap-2 text-accentTeal font-semibold text-sm tracking-wider uppercase">
-              <span>👋 Hello, I'm</span>
+              <span><span aria-hidden="true">👋</span> Hello, I'm</span>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-display font-bold tracking-tight text-white leading-none">
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-accentCyan via-accentTeal to-accentPurple">
@@ -86,7 +82,7 @@ export default function Hero() {
           </div>
 
           <p className="text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed mx-auto lg:mx-0">
-            I am a B.Tech <span className="text-accentCyan font-semibold">Artificial Intelligence</span> student (graduating 2026) and <span className="text-accentCyan font-semibold">Full-Stack Developer</span>. I build highly responsive modern web applications and deploy <span className="text-accentCyan font-semibold">AI-powered models</span> using Machine Learning, PyTorch, Supabase, and React.
+            I am a B.Tech <span className="text-accentCyan font-semibold">Artificial Intelligence</span> graduate and <span className="text-accentCyan font-semibold">Full-Stack Developer</span>. I build responsive web applications with React, Node.js, and Supabase, and train <span className="text-accentCyan font-semibold">machine learning models</span> with Python and PyTorch.
           </p>
 
           {/* Interactive Badges with Framer Motion Stagger and Hover Animation */}
@@ -110,7 +106,7 @@ export default function Hero() {
                     boxShadow: "0 8px 20px -6px rgba(6, 182, 212, 0.15)"
                   }}
                   whileTap={{ scale: 0.95 }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 transition-all duration-300 cursor-pointer select-none"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 transition-all duration-300 select-none"
                 >
                   <Icon className={badge.color} />
                   <span>{badge.text}</span>
@@ -121,13 +117,16 @@ export default function Hero() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-            <button
-              onClick={handleResumeDownload}
+            <a
+              href="https://drive.google.com/file/d/1WTw3OH96Hw1acqjLM-ej_glYgBIv2CNO/view?usp=drive_link"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleResumeClick}
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-accentCyan to-accentTeal text-darkBg font-bold hover:shadow-lg hover:shadow-cyan-500/20 hover:-translate-y-0.5 transition-all duration-300 text-center flex items-center justify-center gap-2"
             >
               <span>View Resume</span>
-              <span className="text-base">→</span>
-            </button>
+              <span className="text-base" aria-hidden="true">→</span>
+            </a>
             <a
               href="#projects"
               className="w-full sm:w-auto px-8 py-4 rounded-xl bg-slate-900 border border-slate-800 text-white font-semibold hover:bg-slate-800 hover:-translate-y-0.5 transition-all duration-300 text-center hover:border-slate-700"
@@ -144,6 +143,7 @@ export default function Hero() {
               rel="noopener noreferrer"
               className="hover:text-white transition-colors duration-300 text-2xl"
               title="GitHub"
+              aria-label="GitHub"
             >
               <FaGithub />
             </a>
@@ -153,6 +153,7 @@ export default function Hero() {
               rel="noopener noreferrer"
               className="hover:text-white transition-colors duration-300 text-2xl"
               title="LinkedIn"
+              aria-label="LinkedIn"
             >
               <FaLinkedin />
             </a>
@@ -160,6 +161,7 @@ export default function Hero() {
               href="mailto:bavyaupparalla@gmail.com"
               className="hover:text-white transition-colors duration-300 text-2xl"
               title="Email"
+              aria-label="Email"
             >
               <FaEnvelope />
             </a>

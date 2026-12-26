@@ -1,21 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiMenu, FiX } from 'react-icons/fi';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
+
+const navLinks = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'contact', label: 'Contact' }
+];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-
-  const navLinks = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'contact', label: 'Contact' }
-  ];
+  const menuButtonRef = useRef(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -39,23 +41,21 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleScrollTo = (e, id) => {
-    e.preventDefault();
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 80; // offset navbar height
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-      setMobileMenuOpen(false);
-    }
-  };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
     <header
@@ -69,7 +69,7 @@ export default function Navbar() {
         {/* Logo */}
         <a
           href="#home"
-          onClick={(e) => handleScrollTo(e, 'home')}
+          onClick={closeMobileMenu}
           className="text-2xl font-display font-bold tracking-tight text-white group flex items-center gap-1"
         >
           <span>Bavya</span>
@@ -77,13 +77,13 @@ export default function Navbar() {
         </a>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-8">
           <ul className="flex items-center gap-6">
             {navLinks.map((link) => (
               <li key={link.id}>
                 <a
                   href={`#${link.id}`}
-                  onClick={(e) => handleScrollTo(e, link.id)}
+                  aria-current={activeSection === link.id ? 'true' : undefined}
                   className={`text-sm font-medium relative py-1 transition-colors duration-300 hover:text-white ${
                     activeSection === link.id ? 'text-white' : 'text-slate-400'
                   }`}
@@ -104,13 +104,14 @@ export default function Navbar() {
           <div className="h-5 w-[1px] bg-slate-800" />
 
           {/* Social Icons & Quick CTA */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             <a
               href="https://github.com/upparallabavya-29"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-400 hover:text-white transition-colors duration-300 text-lg"
+              className="p-1 text-slate-400 hover:text-white transition-colors duration-300 text-lg"
               title="GitHub"
+              aria-label="GitHub"
             >
               <FaGithub />
             </a>
@@ -118,15 +119,15 @@ export default function Navbar() {
               href="https://www.linkedin.com/in/upparalla-bavya-503936258/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-400 hover:text-white transition-colors duration-300 text-lg"
+              className="p-1 text-slate-400 hover:text-white transition-colors duration-300 text-lg"
               title="LinkedIn"
+              aria-label="LinkedIn"
             >
               <FaLinkedin />
             </a>
             <a
               href="#contact"
-              onClick={(e) => handleScrollTo(e, 'contact')}
-              className="text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded-full border border-accentCyan/30 text-accentCyan hover:bg-accentCyan/10 transition-all duration-300 hover:border-accentCyan/60"
+              className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider px-4 py-2 rounded-full border border-accentCyan/30 text-accentCyan hover:bg-accentCyan/10 transition-all duration-300 hover:border-accentCyan/60"
             >
               Hire Me
             </a>
@@ -134,11 +135,15 @@ export default function Navbar() {
         </div>
 
         {/* Mobile menu toggle */}
-        <div className="flex items-center gap-4 md:hidden">
+        <div className="flex items-center gap-4 lg:hidden">
           <button
+            ref={menuButtonRef}
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="text-slate-300 hover:text-white p-2 rounded-lg bg-white/5 border border-white/10"
-            aria-label="Toggle Mobile Menu"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             {mobileMenuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
           </button>
@@ -149,19 +154,21 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
+            id="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
-            className="md:hidden bg-darkBg/95 backdrop-blur-lg border-b border-white/5 overflow-hidden"
+            className="lg:hidden bg-darkBg/95 backdrop-blur-lg border-b border-white/5 overflow-hidden"
           >
-            <div className="px-6 py-8 space-y-6 flex flex-col items-center">
+            <div className="px-6 py-8 space-y-6 flex flex-col items-center max-h-[calc(100vh-5rem)] overflow-y-auto">
               <ul className="w-full flex flex-col items-center gap-6">
                 {navLinks.map((link) => (
                   <li key={link.id} className="w-full text-center">
                     <a
                       href={`#${link.id}`}
-                      onClick={(e) => handleScrollTo(e, link.id)}
+                      onClick={closeMobileMenu}
+                      aria-current={activeSection === link.id ? 'true' : undefined}
                       className={`text-lg font-medium block py-2 transition-colors duration-300 ${
                         activeSection === link.id
                           ? 'text-accentCyan font-semibold'
@@ -177,6 +184,7 @@ export default function Navbar() {
               <div className="flex items-center gap-6">
                 <a
                   href="https://github.com/upparallabavya-29"
+                  aria-label="GitHub"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-slate-400 hover:text-white text-2xl transition-colors duration-300"
@@ -185,6 +193,7 @@ export default function Navbar() {
                 </a>
                 <a
                   href="https://www.linkedin.com/in/upparalla-bavya-503936258/"
+                  aria-label="LinkedIn"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-slate-400 hover:text-white text-2xl transition-colors duration-300"
@@ -194,7 +203,7 @@ export default function Navbar() {
               </div>
               <a
                 href="#contact"
-                onClick={(e) => handleScrollTo(e, 'contact')}
+                onClick={closeMobileMenu}
                 className="w-full text-center font-semibold tracking-wider px-6 py-3 rounded-full bg-gradient-to-r from-accentCyan to-accentTeal text-darkBg hover:shadow-lg hover:shadow-cyan-500/20 transition-all duration-300"
               >
                 Hire Me

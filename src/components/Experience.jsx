@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { FaBriefcase, FaCalendarAlt, FaCheckCircle } from 'react-icons/fa';
 
@@ -8,10 +7,10 @@ const experiences = [
     company: "Rooman Technologies",
     period: "May 2025 – July 2025",
     description: [
-      "Cleaned, filtered, and validated raw datasets for neural networks and machine learning model training workflows.",
-      "Automated heavy data preprocessing and transformation pipelines using Python, NumPy, and Pandas to accelerate training readiness.",
-      "Conducted precise and accurate manual and semi-automated data annotation and labeling, maintaining a verified 98%+ data quality standard.",
-      "Collaborated with machine learning engineers to identify, document, and fix outliers or data imbalances in model pipelines."
+      "Cleaned, validated, and preprocessed datasets for AI model training using Python.",
+      "Automated data preprocessing tasks to improve data readiness and efficiency.",
+      "Labeled data accurately while maintaining a data quality standard of approximately 98%.",
+      "Collaborated with team members to improve overall data pipeline performance."
     ]
   }
 ];
@@ -28,7 +27,7 @@ export default function Experience() {
           </h2>
           <div className="w-12 h-[3px] bg-accentCyan mx-auto rounded-full" />
           <p className="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
-            My engineering and analyst internships.
+            My internship in AI data quality.
           </p>
         </div>
 
