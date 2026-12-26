@@ -1,6 +1,6 @@
 # Upparalla Bavya: portfolio
 
-My personal portfolio: project case studies, experience, skills and a contact form.
+My personal portfolio: projects, experience, skills and a contact form.
 
 Live site: https://portfolio-topaz-six-68.vercel.app
 
@@ -32,4 +32,4 @@ On Vercel, add the same variable under **Settings → Environment Variables** an
 
 ## Update the content
 
-All text, links and project details are in [`src/data/portfolio.js`](src/data/portfolio.js). Project screenshots are in `src/assets/projects/`.
+Project details, links, skills and experience are in [`src/data/portfolio.js`](src/data/portfolio.js). The introduction and About text are in `src/components/Hero.jsx` and `src/components/About.jsx`. Project screenshots are in `src/assets/projects/`.

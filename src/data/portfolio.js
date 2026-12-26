@@ -1,10 +1,9 @@
 // All site content lives here, so text can be updated without touching the layout.
-import applytrack from '../assets/projects/applytrack-1280.webp';
-import applytrackSmall from '../assets/projects/applytrack-720.webp';
-import athena from '../assets/projects/athena-1280.webp';
-import athenaSmall from '../assets/projects/athena-720.webp';
+import plantDisease from '../assets/plant-disease-demo.jpg';
 import taskManager from '../assets/projects/task-manager-1280.webp';
 import taskManagerSmall from '../assets/projects/task-manager-720.webp';
+
+const stockPhoto = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&q=75&w=720&h=450`;
 
 export const profile = {
   name: 'Upparalla Bavya',
@@ -26,82 +25,91 @@ export const navLinks = [
   { id: 'contact', label: 'Contact' },
 ];
 
-export const caseStudies = [
+// Set demoUrl or codeUrl to show a button. "status" explains a missing demo.
+export const projects = [
   {
-    title: 'ApplyTrack',
-    summary: 'A job application tracker with a drag-and-drop pipeline, follow-up reminders and a weekly dashboard.',
-    image: { large: applytrack, small: applytrackSmall },
-    alt: 'ApplyTrack board with job applications in five columns: Wishlist, Applied, Interview, Offer and Rejected.',
-    caption: 'The pipeline board, shown with demo data.',
-    problem: 'People applying to many companies at once lose track of details, miss follow-ups and can’t see how the search is going.',
-    solution: 'Each application becomes one record that moves from wishlist to offer, in a list or on a board. Every status change is kept in its history, and a dashboard shows overdue follow-ups, response rate and weekly activity.',
-    contribution: [
-      'A layered Express API with 14 endpoints, where every query is limited to the signed-in user',
-      'Logout that ends the session on the server, and password changes that sign out other devices',
-      'Search, filters and sorting kept in the page address, built by directing and reviewing an AI coding tool',
+    title: 'Plant Disease Detection App',
+    category: 'AI/ML',
+    description: 'Leaf disease classification with Vision Transformer (ViT) and Swin Transformer models in PyTorch, including training and evaluation scripts. The linked web app is a UI prototype that shows sample results, not live model predictions.',
+    image: plantDisease,
+    alt: 'Home page of the plant disease detection web prototype.',
+    features: [
+      'ViT and Swin Transformer training scripts',
+      'Image preprocessing and augmentation',
+      '38 leaf classes from the PlantVillage dataset',
+      'Streamlit app for running predictions locally',
     ],
-    evidence: '143 automated tests passed in the last documented run. The test files are not in the public repository.',
-    stack: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT'],
-    codeUrl: 'https://github.com/upparallabavya-29/applytrack',
+    stack: ['Python', 'PyTorch', 'ViT', 'Swin Transformer', 'scikit-learn', 'NumPy', 'Pandas'],
+    demoUrl: 'https://updated-code-six.vercel.app/',
+    demoLabel: 'UI prototype',
+    codeUrl: 'https://github.com/upparallabavya-29/plant-disease-detection',
   },
   {
-    title: 'Athena',
-    summary: 'A SQL workspace that turns questions into queries, then checks that each one is safe before running it.',
-    image: { large: athena, small: athenaSmall },
-    alt: 'Athena showing the message: Query type Delete is not allowed. Only SELECT queries are permitted.',
-    caption: 'A DELETE statement blocked by the validator in the live demo.',
-    problem: 'Asking a database a question in plain language is useful, but running generated SQL without checks can change or destroy data.',
-    solution: 'Athena shows the SQL in an editor for review, and runs it only if it is a single read-only query. Each uploaded schema gets its own separate SQLite database.',
-    contribution: [
-      'A validator that parses each query into a syntax tree and rejects anything except one SELECT',
-      'A second guard inside SQLite that denies writes, schema changes and attached databases',
-      'A 10-second query limit, paged results, query history and CSV export',
+    title: 'Personal Finance Dashboard',
+    category: 'Full stack',
+    description: 'A personal finance dashboard for tracking income, expenses, budgets, debts and savings goals, with a React frontend and a Node.js and Express API on Supabase.',
+    image: stockPhoto('photo-1579621970563-ebec7560ff3e'),
+    alt: '',
+    features: [
+      'User registration, login and protected routes',
+      'Transactions, budgets, debts and savings goals',
+      'Interactive dashboard charts',
+      'Responsive layout',
     ],
-    evidence: '13 passing backend tests cover the validator and the API.',
-    note: 'The hosted demo currently uses a basic built-in query generator, not a language model. Edit the SQL yourself to try the full workspace.',
-    stack: ['Python', 'FastAPI', 'sqlglot', 'SQLite', 'React', 'TypeScript'],
-    demoUrl: 'https://ai-powered-sql-query-builder-data-e.vercel.app',
-    codeUrl: 'https://github.com/upparallabavya-29/AI-Powered-SQL-Query-Builder-Data-Explorer',
+    stack: ['React', 'Tailwind CSS', 'Node.js', 'Express', 'Supabase', 'PostgreSQL'],
+    // Database is offline. When it is back, remove status and add:
+    // demoUrl: 'https://finance-management-frontend-omega.vercel.app/login',
+    status: 'Demo offline at the moment',
+    codeUrl: 'https://github.com/upparallabavya-29/finance_management_frontend',
   },
   {
-    title: 'Task Manager',
-    summary: 'A task system with separate user and admin roles, activity logs and an analytics dashboard.',
-    image: { large: taskManager, small: taskManagerSmall },
+    title: 'Event Management System',
+    category: 'Full stack',
+    description: 'A full-stack web application for creating events, registering for tickets and viewing host dashboard analytics.',
+    image: stockPhoto('photo-1501281668745-f7f57925c3b4'),
+    alt: '',
+    features: [
+      'Event catalogue with search',
+      'Ticket bookings',
+      'Host dashboard with event metrics',
+      'Email registration',
+    ],
+    stack: ['React', 'Node.js', 'Express', 'MongoDB', 'Tailwind CSS'],
+    status: 'No public demo or code yet',
+  },
+  {
+    title: 'MERN Task Manager App',
+    category: 'Full stack',
+    description: 'A task management system with separate user and admin roles, task priorities, activity logs and an admin analytics dashboard.',
+    image: taskManager,
+    imageSmall: taskManagerSmall,
     alt: 'Task Manager analytics page with user totals, task totals, a status chart and a priority chart.',
-    caption: 'The admin analytics page, run locally with the project’s sample data.',
-    problem: 'Admins need to see work across every user, while each user should only see and change their own tasks.',
-    solution: 'Users manage their own tasks. Admins get separate pages for analytics, users, tasks and activity, and the server checks permissions on every request.',
-    contribution: [
-      'JWT sign-in, with role and task-ownership checks enforced by the API',
-      'Admin tools to deactivate users, monitor all tasks and review analytics',
-      'An activity log that records sign-ins, task changes and account events',
+    features: [
+      'JWT authentication',
+      'Role-based access for users and admins',
+      'Activity logs and admin analytics',
+      'Automated backend tests',
     ],
-    evidence: '34 passing backend tests cover sign-in and tasks.',
-    stack: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT', 'Recharts'],
-    // The hosted demo's server is not responding. When it is back, remove the note and add:
+    stack: ['React', 'Node.js', 'Express', 'MongoDB', 'JWT', 'REST APIs'],
+    // Server is not responding. When it is back, remove status and add:
     // demoUrl: 'https://upparalla-bavya-software-engineer-r.vercel.app/tasks',
-    note: 'The hosted demo is offline at the moment. The code includes setup steps and sample data.',
+    status: 'Demo offline at the moment',
     codeUrl: 'https://github.com/upparallabavya-29/upparalla-bavya---Software-Engineer---Round-1',
   },
-];
-
-export const otherProjects = [
   {
-    title: 'Plant disease classification',
-    status: 'Model code and UI prototype',
-    description: 'ViT and Swin Transformer training scripts in PyTorch for 38 leaf classes from the PlantVillage dataset. The web prototype shows sample results, not live predictions.',
-    links: [
-      { label: 'Code', url: 'https://github.com/upparallabavya-29/plant-disease-detection' },
-      { label: 'UI prototype', url: 'https://updated-code-six.vercel.app/' },
+    title: 'Health Habits Tracker',
+    category: 'Frontend',
+    description: 'A responsive JavaScript application for tracking daily routines, with charts that show progress over time.',
+    image: stockPhoto('photo-1476480862126-209bfaa8edc8'),
+    alt: '',
+    features: [
+      'Data saved in the browser for offline use',
+      'Task checklists and streak counters',
+      'Interactive monthly progress charts',
+      'Responsive layout',
     ],
-  },
-  {
-    title: 'Personal finance dashboard',
-    status: 'Demo offline',
-    description: 'Income, expenses, budgets, debts and savings goals in one place, with a React frontend and a Node.js and Express API on Supabase.',
-    links: [
-      { label: 'Code', url: 'https://github.com/upparallabavya-29/finance_management_frontend' },
-    ],
+    stack: ['HTML', 'CSS', 'JavaScript', 'Local Storage', 'Chart.js'],
+    status: 'No public demo or code yet',
   },
 ];
 
@@ -120,9 +128,9 @@ export const experience = [
 ];
 
 export const skills = [
-  { title: 'Languages', items: ['JavaScript', 'TypeScript', 'Python', 'Java', 'SQL'] },
+  { title: 'Languages', items: ['Python', 'JavaScript', 'Java', 'SQL'] },
   { title: 'Frontend', items: ['React', 'Tailwind CSS', 'HTML', 'CSS', 'Vite'] },
-  { title: 'Backend', items: ['Node.js', 'Express', 'FastAPI', 'REST APIs'] },
+  { title: 'Backend', items: ['Node.js', 'Express', 'REST APIs'] },
   { title: 'Data and cloud', items: ['MongoDB', 'PostgreSQL', 'Supabase', 'AWS EC2', 'S3', 'Lambda', 'API Gateway'] },
   { title: 'Machine learning', items: ['PyTorch', 'Vision Transformers', 'scikit-learn', 'NumPy', 'Pandas'] },
   { title: 'Tools', items: ['Git', 'GitHub', 'VS Code'] },

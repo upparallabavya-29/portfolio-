@@ -15,9 +15,9 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-[56ch] text-lg leading-relaxed">
-            I build web applications from the database to the interface with React, Node.js and Python. My recent work
-            focuses on access control, safe data handling and tested APIs. I’m a B.Tech graduate in Computer Science
-            (Artificial Intelligence), looking for a developer role.
+            I build responsive web applications with React, Node.js and Supabase, and train machine learning models with
+            Python and PyTorch. I’m a B.Tech graduate in Computer Science (Artificial Intelligence), looking for a
+            developer role.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">

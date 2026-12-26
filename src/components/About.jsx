@@ -11,11 +11,11 @@ export default function About() {
             generative AI at Masai School.
           </p>
           <p>
-            That mix shapes what I make: tools that solve a practical problem, whether it’s tracking a job search,
-            querying a database safely or classifying plant leaves with Vision Transformers.
+            I like building things that solve a practical problem, whether it’s classifying plant leaves with Vision
+            Transformers, preparing data for AI models or making a personal finance dashboard.
           </p>
           <p>
-            I’m looking for a developer role where I can use Python, React and Node.js, and keep learning from an
+            I’m looking for a developer role where I can use Python, React, Supabase and machine learning, and keep learning from an
             experienced team.
           </p>
         </div>

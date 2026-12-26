@@ -1,72 +1,66 @@
 import { FiArrowUpRight } from 'react-icons/fi';
 import Section from './Section';
-import { caseStudies, otherProjects } from '../data/portfolio';
+import { projects } from '../data/portfolio';
 
-function CaseStudy({ project }) {
+function ProjectLink({ href, label, title, primary }) {
   return (
-    <article className="border-t border-line pt-10 first:border-t-0 first:pt-0">
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-        <figure className="lg:col-span-7">
-          <img
-            src={project.image.large}
-            srcSet={`${project.image.small} 720w, ${project.image.large} 1280w`}
-            sizes="(min-width: 1152px) 640px, (min-width: 1024px) 56vw, 92vw"
-            alt={project.alt}
-            width="1280"
-            height="800"
-            loading="lazy"
-            decoding="async"
-            className="h-auto w-full rounded-lg border border-line"
-          />
-          <figcaption className="mt-3 text-sm">{project.caption}</figcaption>
-        </figure>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`button ${primary ? 'button-primary' : 'button-secondary'}`}
+    >
+      <span>
+        {label}
+        <span className="sr-only"> for {title}</span>
+      </span>
+      <FiArrowUpRight aria-hidden="true" />
+    </a>
+  );
+}
 
-        <div className="lg:col-span-5">
-          <h3 className="text-2xl font-semibold md:text-3xl">{project.title}</h3>
-          <p className="mt-3 text-lg leading-relaxed text-paper">{project.summary}</p>
-          <p className="mt-5 text-sm leading-relaxed">
-            <span className="sr-only">Built with </span>
-            {project.stack.join(', ')}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            {project.demoUrl && (
-              <a href={project.demoUrl} target="_blank" rel="noopener noreferrer" className="button button-primary">
-                <span>
-                  Live demo<span className="sr-only"> of {project.title}</span>
-                </span>
-                <FiArrowUpRight aria-hidden="true" />
-              </a>
-            )}
-            <a href={project.codeUrl} target="_blank" rel="noopener noreferrer" className="button button-secondary">
-              <span>
-                View code<span className="sr-only"> for {project.title}</span>
-              </span>
-              <FiArrowUpRight aria-hidden="true" />
-            </a>
-          </div>
-          {project.note && <p className="mt-5 border-l-2 border-accent pl-4 text-sm leading-relaxed">{project.note}</p>}
-        </div>
-      </div>
+// The first project spans the full width; the rest sit in two columns
+function ProjectCard({ project, featured }) {
+  return (
+    <article
+      className={`flex flex-col overflow-hidden rounded-lg border border-line bg-surface ${
+        featured ? 'md:col-span-2 lg:grid lg:grid-cols-2' : ''
+      }`}
+    >
+      <img
+        src={project.image}
+        srcSet={project.imageSmall && `${project.imageSmall} 720w, ${project.image} 1280w`}
+        sizes={project.imageSmall && '(min-width: 1152px) 530px, (min-width: 768px) 46vw, 92vw'}
+        alt={project.alt}
+        width="720"
+        height="450"
+        loading="lazy"
+        decoding="async"
+        className={`aspect-[16/10] w-full object-cover object-top ${featured ? 'lg:aspect-auto lg:h-full' : ''}`}
+      />
 
-      <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-12">
-        <div className="space-y-6 lg:col-span-7">
-          <div>
-            <h4 className="font-semibold text-paper">The problem</h4>
-            <p className="mt-2 max-w-[62ch] leading-relaxed">{project.problem}</p>
-          </div>
-          <div>
-            <h4 className="font-semibold text-paper">The solution</h4>
-            <p className="mt-2 max-w-[62ch] leading-relaxed">{project.solution}</p>
-          </div>
-        </div>
-        <div className="lg:col-span-5">
-          <h4 className="font-semibold text-paper">What I built</h4>
-          <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed marker:text-accent">
-            {project.contribution.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm leading-relaxed text-paper">{project.evidence}</p>
+      <div className="flex flex-1 flex-col p-6 sm:p-8">
+        <p className="text-sm text-accent">{project.category}</p>
+        <h3 className="mt-1 text-2xl font-semibold">{project.title}</h3>
+        <p className="mt-3 leading-relaxed">{project.description}</p>
+
+        <ul className="mt-5 list-disc space-y-1.5 pl-5 leading-relaxed text-paper marker:text-accent">
+          {project.features.map((feature) => (
+            <li key={feature}>{feature}</li>
+          ))}
+        </ul>
+
+        <p className="mt-5 text-sm leading-relaxed">
+          <span className="sr-only">Built with </span>
+          {project.stack.join(', ')}
+        </p>
+
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-6">
+          {project.demoUrl && (
+            <ProjectLink href={project.demoUrl} label={project.demoLabel ?? 'Live demo'} title={project.title} primary />
+          )}
+          {project.codeUrl && <ProjectLink href={project.codeUrl} label="View code" title={project.title} />}
+          {project.status && <p className="text-sm">{project.status}</p>}
         </div>
       </div>
     </article>
@@ -75,43 +69,12 @@ function CaseStudy({ project }) {
 
 export default function Projects() {
   return (
-    <Section
-      id="projects"
-      title="Projects"
-      intro="Three full-stack applications and the problems they solve."
-    >
-      <div className="space-y-16 md:space-y-20">
-        {caseStudies.map((project) => (
-          <CaseStudy key={project.title} project={project} />
+    <Section id="projects" title="Projects" intro="Work across machine learning, full-stack and frontend development.">
+      <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+        {projects.map((project, index) => (
+          <ProjectCard key={project.title} project={project} featured={index === 0} />
         ))}
       </div>
-
-      <h3 className="mt-20 text-2xl font-semibold">Other projects</h3>
-      <ul className="mt-6 divide-y divide-line border-y border-line">
-        {otherProjects.map((project) => (
-          <li key={project.title} className="grid gap-3 py-6 md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-4">
-              <h4 className="font-semibold text-paper">{project.title}</h4>
-              <p className="mt-1 text-sm">{project.status}</p>
-            </div>
-            <p className="max-w-[60ch] leading-relaxed md:col-span-6">{project.description}</p>
-            <div className="flex flex-wrap items-start gap-x-6 md:col-span-2 md:flex-col">
-              {project.links.map((link) => (
-                <a
-                  key={link.url}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-link inline-block py-1.5"
-                >
-                  {link.label}
-                  <span className="sr-only"> for {project.title}</span>
-                </a>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
     </Section>
   );
 }
